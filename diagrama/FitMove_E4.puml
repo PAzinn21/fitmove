@@ -1,0 +1,146 @@
+@startuml FitMove_E4_1
+title Alunos, planos e matrículas
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+class Academia {
+  + cadastrarAluno(...)
+  + matricular(...)
+  + registrarPagamento(...)
+}
+class Aluno {
+  - cpf: String
+  + atualizarDados(...)
+}
+class Matricula {
+  - inicio: LocalDate
+  - valorContratado: BigDecimal
+  + pagarParcela(numero: int)
+}
+abstract class Plano {
+  - valorBase: BigDecimal
+  + calcularValor(): BigDecimal
+  + getNumeroParcelas(): int
+}
+class Mensalidade {
+  - vencimento: LocalDate
+  - paga: boolean
+}
+enum TipoPlano {
+  MENSAL, TRIMESTRAL, DIARIA
+  + criar(...): Plano
+}
+class PlanoMensal {
+  + calcularValor(): BigDecimal
+}
+class PlanoTrimestral {
+  + calcularValor(): BigDecimal
+}
+class PlanoDiaria {
+  + calcularValor(): BigDecimal
+}
+Academia "1" o-- "0..*" Aluno : cadastra
+Academia "1" o-- "0..*" Matricula : registra
+Academia "1" o-- "0..*" Plano : oferece
+Aluno "1" -- "0..*" Matricula : realiza
+Matricula "0..*" -- "1" Plano : usa
+Matricula "1" *-- "1..*" Mensalidade : gera
+Plano --> TipoPlano : tipo
+Plano <|-- PlanoMensal
+Plano <|-- PlanoTrimestral
+Plano <|-- PlanoDiaria
+@enduml
+
+@startuml FitMove_E4_2
+title Produtos, vendas e cobranças
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+class Caixa {
+  + cadastrarProduto(...)
+  + calcularTotal(itens)
+  + registrarVenda(...)
+}
+class Produto {
+  - estoque: int
+  + calcularValor(): BigDecimal
+  + retirar(quantidade: int)
+}
+class Venda {
+  - data: LocalDate
+  - valorTotal: BigDecimal
+  + getProdutos(): List<Produto>
+}
+interface Cobravel {
+  + calcularValor(): BigDecimal
+}
+abstract class Plano {
+  + calcularValor(): BigDecimal
+}
+Caixa "1" o-- "0..*" Produto : mantém
+Caixa "1" o-- "0..*" Venda : registra
+Venda "0..*" -- "1..*" Produto : contém
+Produto ..|> Cobravel
+Plano ..|> Cobravel
+Caixa ..> Cobravel : calcula pelo contrato
+@enduml
+
+@startuml FitMove_E4_3
+title Telas, serviços e persistência
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+class Principal {
+  + main(args: String[])
+}
+class SessaoFitMove {
+  - repositorio: RepositorioFitMove
+  + alterar(operacao)
+  + salvar()
+}
+interface RepositorioFitMove {
+  + carregar(...): boolean
+  + salvar(...)
+}
+class PersistenciaFitMove {
+  - arquivo: Path
+  + carregar(...): boolean
+  + salvar(...)
+}
+class PainelFitMove {
+  - sessao: SessaoFitMove
+  + abrirJanela(...)
+}
+class Academia {
+  + matricular(...)
+}
+class Caixa {
+  + registrarVenda(...)
+}
+class PainelAlunos {
+  - academia: Academia
+}
+class PainelPlanos {
+  - academia: Academia
+}
+class PainelMatriculas {
+  - academia: Academia
+}
+class PainelProdutos {
+  - caixa: Caixa
+}
+class PainelVendas {
+  - caixa: Caixa
+}
+Principal ..> SessaoFitMove : cria
+Principal ..> PersistenciaFitMove : cria
+Principal ..> PainelFitMove : abre
+PainelFitMove --> SessaoFitMove : usa
+SessaoFitMove --> RepositorioFitMove : usa
+PersistenciaFitMove ..|> RepositorioFitMove
+SessaoFitMove *-- "1" Academia
+SessaoFitMove *-- "1" Caixa
+PainelFitMove *-- PainelAlunos
+PainelFitMove *-- PainelPlanos
+PainelFitMove *-- PainelMatriculas
+PainelFitMove *-- PainelProdutos
+PainelFitMove *-- PainelVendas
+@enduml
+
